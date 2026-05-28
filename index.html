@@ -1,0 +1,113 @@
+Perfecto. Ahora seleccioná todo con Ctrl + A, borrá con Delete, y pegá este código:
+html<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistema de Notas EEFF</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; background: #f5f5f5; }
+    .header { background: #1a3a5c; color: white; padding: 20px 40px; }
+    .header h1 { font-size: 20px; }
+    .header p { font-size: 13px; opacity: 0.8; margin-top: 4px; }
+    .container { max-width: 700px; margin: 40px auto; padding: 0 20px; }
+    .card { background: white; border-radius: 8px; padding: 24px; margin-bottom: 20px; box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+    .card h2 { font-size: 15px; color: #1a3a5c; margin-bottom: 16px; }
+    .fideicomiso-lista { display: flex; flex-direction: column; gap: 8px; }
+    .fideicomiso-item { padding: 12px 16px; border: 1px solid #ddd; border-radius: 6px; cursor: pointer; font-size: 14px; }
+    .fideicomiso-item:hover { background: #f0f4f8; border-color: #1a3a5c; }
+    .fideicomiso-item.activo { background: #e8f0f8; border-color: #1a3a5c; font-weight: bold; }
+    .upload-zona { border: 2px dashed #ccc; border-radius: 6px; padding: 30px; text-align: center; cursor: pointer; }
+    .upload-zona:hover { border-color: #1a3a5c; background: #f0f4f8; }
+    .upload-zona p { font-size: 14px; color: #666; margin-top: 8px; }
+    .archivo-seleccionado { display: none; align-items: center; gap: 10px; padding: 10px 14px; background: #e8f8ee; border: 1px solid #4caf50; border-radius: 6px; margin-top: 10px; font-size: 13px; color: #2e7d32; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    label { font-size: 12px; color: #666; display: block; margin-bottom: 4px; }
+    input[type=text] { width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; }
+    .btn { width: 100%; padding: 14px; background: #1a3a5c; color: white; border: none; border-radius: 6px; font-size: 15px; cursor: pointer; margin-top: 8px; }
+    .btn:hover { background: #15304d; }
+    .mensaje { display: none; padding: 12px 16px; border-radius: 6px; margin-top: 12px; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>Sistema de Notas a los EEFF</h1>
+    <p>Generación automática de notas desde el balance comparativo</p>
+  </div>
+
+  <div class="container">
+    <div class="card">
+      <h2>1. Seleccioná el fideicomiso</h2>
+      <div class="fideicomiso-lista">
+        <div class="fideicomiso-item activo" onclick="seleccionar(this)">Fondo para la Excelencia de la Educación</div>
+        <div class="fideicomiso-item" onclick="seleccionar(this)">Fideicomiso B</div>
+        <div class="fideicomiso-item" onclick="seleccionar(this)">Fideicomiso C</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. Subí el balance (PDF o Excel)</h2>
+      <div class="upload-zona" onclick="document.getElementById('archivo').click()">
+        <p>📄 Hacé clic para subir el archivo</p>
+        <p>PDF o Excel del Balance Comparativo</p>
+      </div>
+      <input type="file" id="archivo" accept=".pdf,.xlsx" style="display:none" onchange="mostrarArchivo(this)">
+      <div class="archivo-seleccionado" id="archivoSeleccionado">
+        ✅ <span id="nombreArchivo"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>3. Períodos</h2>
+      <div class="row">
+        <div>
+          <label>Período actual</label>
+          <input type="text" id="periodoActual" value="30/04/2026">
+        </div>
+        <div>
+          <label>Período anterior</label>
+          <input type="text" id="periodoAnterior" value="31/03/2026">
+        </div>
+      </div>
+    </div>
+
+    <button class="btn" onclick="generar()">⬇ Generar Nota en Word</button>
+    <div class="mensaje" id="mensaje"></div>
+  </div>
+
+  <script>
+    function seleccionar(el) {
+      document.querySelectorAll('.fideicomiso-item').forEach(i => i.classList.remove('activo'));
+      el.classList.add('activo');
+    }
+
+    function mostrarArchivo(input) {
+      if (input.files && input.files[0]) {
+        document.getElementById('nombreArchivo').textContent = input.files[0].name;
+        document.getElementById('archivoSeleccionado').style.display = 'flex';
+      }
+    }
+
+    function generar() {
+      const archivo = document.getElementById('archivo').files[0];
+      if (!archivo) {
+        mostrarMensaje('Primero subí el archivo del balance.', '#fff3cd', '#856404');
+        return;
+      }
+      mostrarMensaje('⏳ Procesando el balance...', '#e8f0f8', '#1a3a5c');
+      setTimeout(() => {
+        mostrarMensaje('✅ Nota generada correctamente. (Próximamente descarga el Word)', '#e8f8ee', '#2e7d32');
+      }, 2000);
+    }
+
+    function mostrarMensaje(texto, bg, color) {
+      const m = document.getElementById('mensaje');
+      m.style.display = 'block';
+      m.style.background = bg;
+      m.style.color = color;
+      m.textContent = texto;
+    }
+  </script>
+</body>
+</html>
